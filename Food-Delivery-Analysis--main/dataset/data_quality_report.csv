@@ -1,0 +1,21 @@
+metric,value,notes
+total_records_before_cleaning,21321.0,Raw CSV row count
+total_records_after_cleaning,21321.0,Rows passing structural & range validation
+records_rejected,0.0,Rows written to rejected_records.csv
+exact_duplicate_rows_found,0.0,Full-row duplicates in raw data
+duplicate_order_ids_found,0.0,Duplicate Order ID occurrences
+legitimate_same_minute_repeat_orders_preserved,2.0,Same Customer + Timestamp + Total with distinct Order IDs (preserved)
+missing_ratings_preserved_as_null,18830.0,88.32% of orders unrated; NOT imputed with averages
+zero_kpt_invalid_values_nullified,1.0,KPT = 0.0 min with Order Ready Marked = Missed converted to NaN
+missing_kpt_duration_after_cleaning,296.0,Includes 295 Missed/Rejected/Timed out + 1 zero-KPT correction
+missing_rider_wait_time_after_cleaning,168.0,Orders lacking rider wait duration (Missed/Rejected/Timed out)
+missing_fulfillment_duration_after_cleaning,358.0,Orders missing either KPT or Rider wait time
+kpt_iqr_upper_fence_min,30.05,Q3 + 1.5 * IQR threshold for KPT
+kpt_outliers_flagged,780.0,"Flagged, retained in cleaned_data.csv"
+rider_wait_iqr_upper_fence_min,17.0,Q3 + 1.5 * IQR threshold for Rider Wait
+rider_wait_outliers_flagged,524.0,"Flagged, retained in cleaned_data.csv"
+fulfillment_iqr_upper_fence_min,42.17,Q3 + 1.5 * IQR threshold for Pre-Dispatch Fulfillment (KPT + Wait)
+fulfillment_outliers_flagged,781.0,Unusually long fulfillment times (> IQR upper fence); retained
+delayed_orders_sla_gt_30min,3340.0,Orders with fulfillment_duration_min > 30 min
+total_amount_iqr_upper_fence_inr,1513.57,Q3 + 1.5 * IQR threshold for order Total
+total_amount_outliers_flagged,915.0,High-value bulk/party orders; retained

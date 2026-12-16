@@ -1,0 +1,103 @@
+// ============================================================================
+// DAX_Measures.dax
+// Food Delivery Performance Dashboard — Core Measures Table (_Measures)
+// ============================================================================
+// Note: Assumes Fact table 'VW_DELIVERY_ANALYSIS' and Dimension/Agg views
+//       'VW_RESTAURANT_PERFORMANCE', 'VW_MONTHLY_ORDER_TRENDS', 'DimDate'.
+//       All averages and denominators handle BLANK() safely without
+//       treating missing ratings or missing timings as zeros.
+
+Total Orders =
+DISTINCTCOUNT ( VW_DELIVERY_ANALYSIS[ORDER_ID] )
+
+Delivered Orders =
+CALCULATE (
+    [Total Orders],
+    VW_DELIVERY_ANALYSIS[ORDER_STATUS] = "Delivered"
+)
+
+Total Restaurants =
+DISTINCTCOUNT ( VW_DELIVERY_ANALYSIS[RESTAURANT_ID] )
+
+Total Brands =
+DISTINCTCOUNT ( VW_DELIVERY_ANALYSIS[RESTAURANT_NAME] )
+
+Unique Customers =
+DISTINCTCOUNT ( VW_DELIVERY_ANALYSIS[CUSTOMER_ID] )
+
+Total Revenue (INR) =
+SUM ( VW_DELIVERY_ANALYSIS[TOTAL_AMOUNT] )
+
+Average Order Value (INR) =
+DIVIDE ( [Total Revenue (INR)], [Total Orders] )
+
+Average KPT (min) =
+AVERAGE ( VW_DELIVERY_ANALYSIS[KPT_DURATION_MIN] )
+
+Average Rider Wait (min) =
+AVERAGE ( VW_DELIVERY_ANALYSIS[RIDER_WAIT_TIME_MIN] )
+
+Average Delivery / Fulfillment Time (min) =
+AVERAGE ( VW_DELIVERY_ANALYSIS[FULFILLMENT_DURATION_MIN] )
+
+Valid Timed Orders =
+CALCULATE (
+    [Total Orders],
+    NOT ( ISBLANK ( VW_DELIVERY_ANALYSIS[FULFILLMENT_DURATION_MIN] ) )
+)
+
+Delayed Orders =
+CALCULATE (
+    [Total Orders],
+    VW_DELIVERY_ANALYSIS[IS_DELAYED_ORDER] = 1
+)
+
+Delayed Orders Percentage =
+DIVIDE ( [Delayed Orders], [Valid Timed Orders], 0 )
+
+Extreme Fulfillment Outliers =
+CALCULATE (
+    [Total Orders],
+    VW_DELIVERY_ANALYSIS[IS_FULFILLMENT_OUTLIER] = 1
+)
+
+Average Customer Rating =
+AVERAGE ( VW_DELIVERY_ANALYSIS[RATING] )
+
+Rated Orders =
+CALCULATE (
+    [Total Orders],
+    NOT ( ISBLANK ( VW_DELIVERY_ANALYSIS[RATING] ) )
+)
+
+Rating Coverage Percentage =
+DIVIDE ( [Rated Orders], [Total Orders], 0 )
+
+Low Rated Orders (1-2 Stars) =
+CALCULATE (
+    [Total Orders],
+    VW_DELIVERY_ANALYSIS[RATING] <= 2,
+    NOT ( ISBLANK ( VW_DELIVERY_ANALYSIS[RATING] ) )
+)
+
+Restaurant Rank =
+RANKX (
+    ALLSELECTED ( VW_DELIVERY_ANALYSIS[OUTLET_LABEL] ),
+    [Total Orders],
+    ,
+    DESC,
+    DENSE
+)
+
+Top 10 Restaurant Flag =
+IF ( [Restaurant Rank] <= 10, "Top 10", "Other" )
+
+MoM Order Growth % =
+VAR CurrentOrders = [Total Orders]
+VAR PrevMonthOrders =
+    CALCULATE (
+        [Total Orders],
+        DATEADD ( DimDate[Date], -1, MONTH )
+    )
+RETURN
+DIVIDE ( CurrentOrders - PrevMonthOrders, PrevMonthOrders )
